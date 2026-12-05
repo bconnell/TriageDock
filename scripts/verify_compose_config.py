@@ -3,7 +3,6 @@ import json
 import os
 from pathlib import Path
 import subprocess
-import tempfile
 
 ROOT = Path(__file__).resolve().parent.parent
 EXPECTED = {
@@ -31,22 +30,20 @@ FIXTURE = {
 
 
 def main():
-    # Host environment takes precedence over an env file. Exclude project and
-    # Compose overrides so real credentials/settings cannot affect this check.
+    # Explicitly use the committed example, not the user's .env. Process
+    # environment has precedence over an env file, so override project settings
+    # with known synthetic values and ignore inherited Compose overrides.
     environment = {key: value for key, value in os.environ.items()
                    if key.upper() not in FIXTURE
                    and not key.upper().startswith("COMPOSE_")}
-    with tempfile.TemporaryDirectory(prefix="triagedock-config-") as directory:
-        path = Path(directory) / "synthetic.env"
-        path.write_text("".join(f"{k}={v}\n" for k, v in FIXTURE.items()),
-                        encoding="utf-8")
-        result = subprocess.run(
-            ["docker", "compose", "--env-file", str(path), "-f",
-             str(ROOT / "compose.yaml"), "-p", "td-config-proof",
-             "config", "--format", "json"],
-            cwd=ROOT, env=environment, capture_output=True, text=True,
-            timeout=30, check=False,
-        )
+    environment.update(FIXTURE)
+    result = subprocess.run(
+        ["docker", "compose", "--env-file", str(ROOT / ".env.example"), "-f",
+         str(ROOT / "compose.yaml"), "-p", "td-config-proof",
+         "config", "--format", "json"],
+        cwd=ROOT, env=environment, capture_output=True, text=True,
+        timeout=30, check=False,
+    )
     if result.returncode:
         raise RuntimeError("Compose configuration rendering failed; no service was started")
     services = json.loads(result.stdout)["services"]
