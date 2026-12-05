@@ -63,3 +63,9 @@ requires specific authorization.
 
 A failed or unavailable check remains marked **not verified**. Merging a source
 change cannot substitute for a test result.
+
+## Configuration integration acceptance
+
+The shared Compose environment must pass webhook allowlist, cookie, redirect, HSTS and proxy settings to migrate, web, worker and beat. `python scripts/verify_compose_config.py` renders the actual Compose model with a temporary synthetic env file, checks every consumer and confirms loopback-only web publication and no database/Redis port publication. It does not start containers, read real credentials or establish successful runtime behavior. The source gate also checks the shared mappings. Run these checks and the full current-candidate gates before integration.
+
+For configured outbound HTTPS receivers, the administrator's host allowlist and redirect refusal are not a complete network egress boundary: DNS can resolve a permitted hostname to private addresses or change between resolutions. Use a separately enforced outbound network policy in deployments that need to exclude private or reserved destinations. Do not enable notifications with an untrusted destination or claim DNS-rebinding resistance without independent egress proof. HMAC-SHA-256 signing is optional; preserve the existing receiver contract and plan versioned signature migration if a new algorithm becomes necessary. Verify signature, rotation, replay handling and real receiver behavior separately.

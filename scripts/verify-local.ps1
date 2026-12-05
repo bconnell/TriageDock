@@ -86,6 +86,8 @@ try {
         if ([int64]$osMemory.FreePhysicalMemory -lt 2097152) {
             throw "Abort Docker configuration gate: less than 2 GiB physical RAM available"
         }
+        python scripts/verify_compose_config.py
+        if ($LASTEXITCODE -ne 0) { throw "Synthetic Compose mapping gate failed" }
         docker compose config --quiet
         if ($LASTEXITCODE -ne 0) { throw "Compose configuration gate failed" }
         Write-Host "Compose configuration checked; containers were not started."

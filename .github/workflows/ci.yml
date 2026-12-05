@@ -64,6 +64,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - run: python scripts/verify_compose_config.py
       - run: docker build -f backend/Dockerfile -t triagedock:ci .
       - name: Boot Compose and verify real HTTP / PostgreSQL integration
         env:
