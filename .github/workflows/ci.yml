@@ -8,6 +8,7 @@ permissions:
 jobs:
   backend:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     services:
       redis:
         image: redis:7-alpine
@@ -49,6 +50,7 @@ jobs:
           python manage.py test incidents --verbosity 2
   frontend:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -62,6 +64,7 @@ jobs:
           npm run build
   docker:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - run: python scripts/verify_compose_config.py
@@ -110,6 +113,7 @@ jobs:
         run: docker compose down
   security:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -118,11 +122,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
-      - name: Audit locked frontend production dependencies
+      - name: Audit all locked frontend dependencies
         working-directory: frontend
         run: |
           npm ci --no-audit --no-fund
-          npm audit --omit=dev --audit-level=high
+          npm audit --audit-level=high
       - name: Audit locked backend dependencies
         run: |
           python -m pip install pip-audit==2.10.1

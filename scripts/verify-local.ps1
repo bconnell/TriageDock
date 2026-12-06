@@ -73,7 +73,7 @@ try {
         if ($LASTEXITCODE -ne 0) { throw "Frontend unit tests failed" }
         npm run build
         if ($LASTEXITCODE -ne 0) { throw "Frontend build failed" }
-        npm audit --omit=dev --audit-level=high
+        npm audit --audit-level=high
         if ($LASTEXITCODE -ne 0) { throw "Frontend vulnerability audit failed or could not run" }
     } finally {
         Pop-Location
