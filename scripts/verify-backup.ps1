@@ -54,12 +54,7 @@ try {
     foreach ($table in @("incidents_incident", "incidents_incidentevent", "incidents_notificationdelivery", "incidents_ingestcredential")) {
         $query = "SELECT COUNT(*) FROM $table"
         $count = [string](docker compose -p $project exec -T db sh -c 'psql -X -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -tAc "$1"' sh $query)
-        if ($LASTEXITCODE -ne 0 -or $count.Trim() -notmatch '^\d+
-} finally {
-    docker compose -p $project down
-    Pop-Location
-}
-) {
+        if ($LASTEXITCODE -ne 0 -or $count.Trim() -notmatch '^\d+$') {
             throw "Restored schema verification failed for $table"
         }
         Write-Host "$table rows: $($count.Trim())"
