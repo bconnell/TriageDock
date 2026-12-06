@@ -150,3 +150,7 @@ Framework references: [Django authentication](https://docs.djangoproject.com/en/
 ## Hardening branch status
 
 The tagged [v1.0.0 release](https://github.com/bconnell/TriageDock/releases/tag/v1.0.0) remains available for reference. The default branch contains additional security, concurrency and accessibility changes intended for the next release. Code presence and source gates alone are not evidence of a complete local integration, load, backup-restore or human accessibility test; those require separate recorded results.
+
+## Configuration acceptance
+
+`python scripts/verify_compose_config.py` verifies Compose interpolation for webhook allowlisting and documented security options using synthetic values only. It does not start services. The default remains loopback-only HTTP. Do not turn on HTTPS redirects, secure cookies or trusted proxy headers until the corresponding TLS/proxy boundary has been configured and independently verified. Notification destinations are administrator-selected; enforce a separate outbound network policy if private-address access must be excluded. See [verification evidence](docs/EVIDENCE.md).

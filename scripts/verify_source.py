@@ -25,6 +25,12 @@ def main():
     admin = (ROOT / "backend/incidents/admin.py").read_text(encoding="utf-8")
     client = (ROOT / "frontend/src/App.tsx").read_text(encoding="utf-8")
     compose = (ROOT / "compose.yaml").read_text(encoding="utf-8")
+    for key in ("NOTIFICATION_WEBHOOK_ALLOWED_HOSTS", "SECURE_COOKIES",
+                "SECURE_SSL_REDIRECT", "SECURE_HSTS_SECONDS",
+                "SECURE_HSTS_SUBDOMAINS", "TRUST_PROXY_SSL_HEADER"):
+        require(re.search(r"^  " + key + r": \$\{" + key + r":-[^}]*\}$",
+                          compose, re.MULTILINE) is not None,
+                "Shared Compose mapping missing: " + key)
     require("IsIncidentOperator" in views and "has_perm" in (ROOT / "backend/incidents/permissions.py").read_text(),
             "Incident state-change authorization missing")
     require("IngestRateThrottle" in views and "_too_many_logins" in views,

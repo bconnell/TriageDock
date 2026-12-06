@@ -42,6 +42,8 @@ try {
     $transcriptStarted = $true
     Write-Host "Testing commit $sha in isolated project $project"
     $env:COMPOSE_PARALLEL_LIMIT = "1"
+    python scripts/verify_compose_config.py
+    if ($LASTEXITCODE -ne 0) { throw "Synthetic Compose mapping gate failed" }
     docker compose -p $project config --quiet
     if ($LASTEXITCODE -ne 0) { throw "Compose configuration is invalid" }
     docker compose -p $project build web
