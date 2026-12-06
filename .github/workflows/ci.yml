@@ -48,6 +48,7 @@ jobs:
           python manage.py makemigrations --check --dry-run
           python manage.py migrate --noinput
           python manage.py test incidents --verbosity 2
+          python manage.py test incidents.tests.live_delivery_proof --verbosity 2
   frontend:
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -65,6 +66,8 @@ jobs:
   docker:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      COMPOSE_PROJECT_NAME: td-ci-${{ github.run_id }}-${{ github.run_attempt }}
     steps:
       - uses: actions/checkout@v4
       - run: python scripts/verify_compose_config.py
@@ -75,6 +78,12 @@ jobs:
           INGEST_API_KEY: ci-ephemeral-ingest-long-unique-2026-characters
           POSTGRES_PASSWORD: ci-ephemeral-postgres-long-unique-2026
         run: bash .github/scripts/smoke.sh
+      - name: Verify synthetic database archive and independent restore
+        env:
+          DJANGO_SECRET_KEY: ci-ephemeral-secret-long-unique-2026-characters
+          INGEST_API_KEY: ci-ephemeral-ingest-long-unique-2026-characters
+          POSTGRES_PASSWORD: ci-ephemeral-postgres-long-unique-2026
+        run: bash .github/scripts/backup_proof.sh
       - name: Install isolated browser verification dependencies
         run: python -m pip install selenium==4.51.0 pillow==13.0.0
       - name: Verify operator browser path and capture real demo UI
